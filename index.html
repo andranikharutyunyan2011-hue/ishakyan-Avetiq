@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Խաչբառ - Ավետիք Իսահակյան</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fdfaf6;
+            --card-bg: #ffffff;
+            --primary: #8b4513; /* Մուգ շագանակագույն՝ դասական ոճի համար */
+            --primary-hover: #a0522d;
+            --text-main: #2c1e16;
+            --text-muted: #6b5c51;
+            --correct: #16a085;
+            --wrong: #c0392b;
+            --grid-bg: #3e2723;
+        }
+
+        body {
+            font-family: 'Noto Serif Armenian', serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#d7ccc8 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            background-color: var(--card-bg);
+            max-width: 1100px;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(62, 39, 35, 0.15);
+            padding: 40px;
+            box-sizing: border-box;
+            border: 1px solid #e7dac9;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .content-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        /* Խաչբառի տախտակ */
+        .board-section {
+            flex: 1.2;
+            min-width: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #crossword-grid {
+            background-color: var(--grid-bg);
+            padding: 8px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(14, 38px); /* 14 սյունակ */
+            grid-template-rows: repeat(16, 38px);    /* 16 տող */
+            gap: 2px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .cell {
+            width: 38px;
+            height: 38px;
+            background-color: transparent;
+            position: relative;
+        }
+
+        .cell.active {
+            background-color: #fff9f2;
+            border-radius: 3px;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-family: 'Noto Serif Armenian', serif;
+            color: var(--text-main);
+            padding: 0;
+            outline: none;
+        }
+
+        .cell input:focus {
+            background-color: #ffe0b2;
+        }
+
+        .cell.correct input {
+            background-color: #d1f2eb;
+            color: var(--correct);
+        }
+
+        .cell.wrong input {
+            background-color: #fadbd8;
+            color: var(--wrong);
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.55em;
+            font-weight: bold;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Հարցերի բաժին */
+        .questions-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .clue-box {
+            background: #fbf6f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+            border-right: 1px solid #e7dac9;
+            border-top: 1px solid #e7dac9;
+            border-bottom: 1px solid #e7dac9;
+        }
+
+        .clue-box h3 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: var(--primary);
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #d7ccc8;
+            padding-bottom: 10px;
+        }
+
+        .clue-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .clue-list li {
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .clue-list strong {
+            display: inline-block;
+            background-color: var(--primary);
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            text-align: center;
+            line-height: 24px;
+            border-radius: 4px;
+            margin-right: 8px;
+            font-size: 0.85em;
+        }
+
+        /* Կոճակ */
+        .btn-check {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            font-family: inherit;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+            letter-spacing: 1px;
+        }
+
+        .btn-check:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        #result-msg {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 15px;
+            height: 25px;
+        }
+
+        @media (max-width: 768px) {
+            #crossword-grid {
+                transform: scale(0.85);
+                transform-origin: top center;
+                margin-bottom: -40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>Ավետիք Իսահակյան</h1>
+        <div class="subtitle">Խաչբառ՝ նվիրված Ավետիք Իսահակյանի հիշատակին Բայանդուրի միջնակարգ դպրոցի կողմից</div>
+        
+        <div class="content-wrapper">
+            <!-- Տախտակի հատված -->
+            <div class="board-section">
+                <div id="crossword-grid"></div>
+                
+                <button class="btn-check" onclick="checkAnswers()">ՍՏՈՒԳԵԼ ՊԱՏԱՍԽԱՆՆԵՐԸ</button>
+                <div id="result-msg"></div>
+            </div>
+
+            <!-- Հարցերի հատված -->
+            <div class="questions-section">
+                <div class="clue-box">
+                    <h3>➡️ Հորիզոնական (Աջ)</h3>
+                    <ul class="clue-list" id="across-clues">
+                        <!-- Հարցերը կավելացվեն JS-ով -->
+                    </ul>
+                </div>
+
+                <div class="clue-box" style="border-left-color: #d35400;">
+                    <h3 style="color: #d35400;">⬇️ Ուղղահայաց (Ներքև)</h3>
+                    <ul class="clue-list" id="down-clues">
+                        <!-- Հարցերը կավելացվեն JS-ով -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ավետիք Իսահակյանի մասին բառերի բազա
+        // num-ը վանդակի վրա գրվող թիվն է
+        const words = [
+            { num: 1, dir: 'H', row: 6, col: 1, answer: 'ԱՎԵՏԻՔ', clue: 'Բանաստեղծի անունը։' },
+            { num: 1, dir: 'V', row: 6, col: 1, answer: 'ԱՐԱՐԱՏ', clue: '«...ի ծեր կատարին...» (հայտնի բանաստեղծություն)։' },
+            { num: 2, dir: 'V', row: 0, col: 5, answer: 'ԳՅՈՒՄՐԻ', clue: 'Վարպետի ծննդավայրը (ներկայիս անվանումով)։' },
+            { num: 3, dir: 'V', row: 6, col: 6, answer: 'ՔՆԱՐ', clue: 'Բանաստեղծական գործիք, որը հաճախ հիշատակվում է նրա գործերում։' },
+            { num: 4, dir: 'H', row: 8, col: 0, answer: 'ՆԱՄԱԿ', clue: 'Թղթի վրա գրված ուղերձ (շատ են պահպանվել գրողի արխիվում)։' },
+            { num: 5, dir: 'V', row: 8, col: 3, answer: 'ԱԼՄԱՍՏ', clue: 'Բանաստեղծի մոր անունը։' },
+            { num: 6, dir: 'H', row: 10, col: 3, answer: 'ՄԱՀԱՐԻ', clue: '«Աբու-Լալա ...» (հայտնի պոեմ)։' },
+            { num: 7, dir: 'V', row: 9, col: 8, answer: 'ՇԻՐԱԿ', clue: 'Մարզը, որտեղ ծնվել է Վարպետը։' },
+            { num: 8, dir: 'V', row: 9, col: 11, answer: 'ԵՐԳԵՐ', clue: '«... ու վերքեր» (նրա առաջին ժողովածուն)։' },
+            { num: 9, dir: 'V', row: 11, col: 6, answer: 'ՍԱԱԴԻ', clue: '«... վերջին գարունը» (պոեմ)։' },
+            { num: 10, dir: 'H', row: 12, col: 5, answer: 'ԲԱՆԱՍՏԵՂԾ', clue: 'Իսահակյանի հիմնական կոչումը և մասնագիտությունը։' },
+            { num: 11, dir: 'H', row: 15, col: 5, answer: 'ԼԻԼԻԹ', clue: 'Իսահակյանի ամենահայտնի արձակ լեգենդը։' }
+        ];
+
+        const gridElement = document.getElementById('crossword-grid');
+
+        function initCrossword() {
+            // Ստեղծում ենք 14x16 դատարկ ցանց
+            for (let r = 0; r < 16; r++) {
+                for (let c = 0; c < 14; c++) {
+                    let cellDiv = document.createElement('div');
+                    cellDiv.className = 'cell';
+                    cellDiv.id = `cell-${r}-${c}`;
+                    gridElement.appendChild(cellDiv);
+                }
+            }
+
+            // Տեղադրում ենք բառերը և հարցերը
+            words.forEach(word => {
+                let r = word.row;
+                let c = word.col;
+
+                // Ավելացնում ենք հարցը ցանկի մեջ
+                let li = document.createElement('li');
+                li.innerHTML = `<strong>${word.num}</strong> ${word.clue}`;
+                if (word.dir === 'H') document.getElementById('across-clues').appendChild(li);
+                else document.getElementById('down-clues').appendChild(li);
+
+                // Լրացնում ենք վանդակները
+                for (let i = 0; i < word.answer.length; i++) {
+                    let currentR = word.dir === 'V' ? r + i : r;
+                    let currentC = word.dir === 'H' ? c + i : c;
+                    let cellId = `cell-${currentR}-${currentC}`;
+                    let cellDiv = document.getElementById(cellId);
+                    
+                    // Եթե վանդակը նոր է, ակտիվացնում ենք
+                    if (!cellDiv.classList.contains('active')) {
+                        cellDiv.classList.add('active');
+                        
+                        let input = document.createElement('input');
+                        input.setAttribute('maxlength', '1');
+                        input.dataset.correct = word.answer[i]; 
+                        
+                        // Ստեղնաշարի ավտոմատ անցում
+                        input.addEventListener('input', function() {
+                            this.parentElement.classList.remove('wrong', 'correct');
+                        });
+
+                        cellDiv.appendChild(input);
+                    }
+
+                    // Ավելացնում ենք համարը միայն առաջին տառի վրա
+                    if (i === 0) {
+                        let existingNum = cellDiv.querySelector('.cell-number');
+                        if (!existingNum) {
+                            let numSpan = document.createElement('span');
+                            numSpan.className = 'cell-number';
+                            numSpan.innerText = word.num;
+                            cellDiv.appendChild(numSpan);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Ստուգելու ֆունկցիան
+        function checkAnswers() {
+            let inputs = document.querySelectorAll('.cell.active input');
+            let allCorrect = true;
+            let filledCount = 0;
+
+            inputs.forEach(input => {
+                let val = input.value.trim().toUpperCase();
+                let correctVal = input.dataset.correct.toUpperCase();
+                let parent = input.parentElement;
+                
+                parent.classList.remove('correct', 'wrong');
+
+                if (val !== "") {
+                    filledCount++;
+                    if (val === correctVal) {
+                        parent.classList.add('correct');
+                    } else {
+                        parent.classList.add('wrong');
+                        allCorrect = false;
+                    }
+                } else {
+                    allCorrect = false;
+                }
+            });
+
+            let msgElement = document.getElementById('result-msg');
+            if (filledCount === 0) {
+                msgElement.style.color = "var(--text-muted)";
+                msgElement.innerText = "Դեռ ոչինչ չեք գրել։";
+            } else if (allCorrect) {
+                msgElement.style.color = "var(--correct)";
+                msgElement.innerText = "🎉 Կեցցե՛ք: Բոլոր պատասխանները ճիշտ են:";
+            } else {
+                msgElement.style.color = "var(--wrong)";
+                msgElement.innerText = "Որոշ տառեր սխալ են կամ բացակայում են: Փորձեք նորից:";
+            }
+        }
+
+        window.onload = initCrossword;
+    </script>
+</body>
+</html>
